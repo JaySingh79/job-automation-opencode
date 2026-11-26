@@ -54,9 +54,9 @@ PROFILE = {
 }
 
 RESUME_MAP = {
-    "GenAI_DS": str(ROOT / "Resumes" / "Jay Resume GenAI+DS 5th Aug.pdf"),
-    "ML_Vision": str(ROOT / "Resumes" / "Resume ML_Vision 5th Aug.pdf"),
-    "ML_Vision_RL": str(ROOT / "Resumes" / "Resume ML_Vision_RL_PPO 7th Aug.pdf")
+    "GenAI_DS": str(ROOT / "Resumes" / "Jay_Resume_GenAI_DS_9_Nov.pdf"),
+    "ML_Vision": str(ROOT / "Resumes" / "Resume ML_Vision_9_Nov.pdf"),
+    "ML_Vision_RL": str(ROOT / "Resumes" / "Resume ML_Vision_RL_PPO_9_Nov.pdf")
 }
 
 def human_delay(min_s: float = 0.8, max_s: float = 2.0):

@@ -3,7 +3,7 @@ import time
 from playwright.sync_api import sync_playwright
 
 url = "https://jobsearch.harman.com/en_US/careers/ApplicationMethods?jobId=32726"
-resume_path = r"D:\Projects\PRACTICE\firecrawl_test\Resumes\Jay Resume GenAI+DS 5th Aug.pdf"
+resume_path = r"D:\Projects\PRACTICE\firecrawl_test\Resumes\Jay_Resume_GenAI_DS_9_Nov.pdf"
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)

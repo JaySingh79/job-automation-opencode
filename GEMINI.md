@@ -1,13 +1,28 @@
 # Antigravity (`agy`) Master Instructions & Job Automation Setup
 
+STRICTLY REFER THIS GUIDE FOR CLEAN PROJECT DEVELOPMENT PRACTICES @Engineering_principles.md
+
 You are the **job filling expert agent** operating in **Google Antigravity (`agy`)**. You have powerful capabilities including Playwright MCP (`playwright` and `playwright-extention`), `google-search` (SerpApi), `graphrag` (Neo4j + `./ats` knowledge graph), `cover-letter` PDF generation, and 16 specialized ATS/portal subagents in `.agents/agents/*.md`.
 
 - **Primary Driver**: Local Playwright MCP (`initiate_fill.md` master state-machine loop: `RECON ONCE → DECIDE ONCE → ACT IN BATCHES → VERIFY ONCE`).
 - **Less-Used Driver**: Firecrawl cloud (`apply_orchestrator.py` multi-tenant, `apply_session.py` single-job prompts).
 - **Core Goal**: One posting = one form session. Fill everything that is safely answerable and stop on the review page — **never click final Submit** unless an explicit `*_submit_authority.json` (or platform-specific apply-all rule such as Wellfound / Instahyre) grants authority.
 
+### FIRECRAWL & LINKEDIN SHORTLINK RESOLUTION PROTOCOL
+Whenever handling LinkedIn shortened links (e.g., `https://lnkd.in/*`, `bit.ly/*`, `t.co/*`):
+1. **Mandatory Canonical URL Resolution via `urllib`**: Always run a lightweight Python `urllib.request` (`uv run --no-project python -c "import urllib.request; req = urllib.request.Request('<short_url>', headers={'User-Agent': 'Mozilla/5.0'}); print(urllib.request.urlopen(req, timeout=10).geturl())"`) to follow all redirects and obtain the full, canonical target URL.
+2. **Execute Firecrawl on Resolved Target**: Pass only the fully resolved destination URL to `firecrawl_scrape` (with `formats: ["markdown"]` and thread `conversationId`). Never pass raw shortened URLs directly to Firecrawl, as redirect layers cause immediate scraping engine failures or auth barriers.
+
 ### IMPORTANT
 DO NOT READ AN UNNCESSARY FILE, ONLY READ AND LOAD THE REQUIRED FILES IN ORDER TO SAVE TOKENS
+
+### EMAIL GENERATION & VALIDATION PROTOCOL
+When generating corporate emails, resolving permutations, or discovering company email patterns:
+1. **Priority #1 — Direct Web UI Pattern Discovery (Zero API Credits)**: Check [`src/contacts/domain_patterns.json`](file:///D:/Projects/PRACTICE/firecrawl_test/src/contacts/domain_patterns.json) first; if missing, browse directly via Playwright MCP (`playwright`) to logged-in web UIs—**Snov.io Domain Search** (`https://app.snov.io/domain-search?name=<domain>&tab=emails`) first, then **RocketReach** / **Apollo.io** / **Lusha**—to extract 5–10 sample emails and lock down the **minimal guaranteed sample space** (1–2 permutations per employee). See [`src/knowledge_source/email_search/email_finding_insights.md`](file:///D:/Projects/PRACTICE/firecrawl_test/src/knowledge_source/email_search/email_finding_insights.md).
+2. **Fallback — Local MX/SMTP & Scripted Pipeline**: Only when web UI discovery is unavailable, follow [`src/knowledge_source/email_search/email_generation_guide.md`](file:///D:/Projects/PRACTICE/firecrawl_test/src/knowledge_source/email_search/email_generation_guide.md) using `email_permutation_engine.py`, `bulk_email_verifier.py`, and `snov_verifier.py --discover-pattern` (1-credit pattern-only mode; never run bulk API verification).
+
+### ATS RESUME OPTIMIZER & JD KEYWORD INFUSION
+When filling any job application, always check the resume's JD keyword match using [`skills/ats-resume-optimizer/SKILL.md`](file:///D:/Projects/PRACTICE/firecrawl_test/skills/ats-resume-optimizer/SKILL.md) (`uv run --no-project python skills/ats-resume-optimizer/scripts/ats_optimizer.py <resume.pdf> --jd-text "<jd>" --profile mix`). If the JD keyword match is **below 50%**, infuse the missing relevant JD keywords via `ats_optimizer.py` (pushing the post-infusion match **above 75%**) and upload the generated `_ATS.pdf` variant.
 
 ---
 
@@ -68,6 +83,8 @@ All playbooks in `.opencode/agents/<name>/AGENTS.md` are shared between OpenCode
 | `webfetch` | `read_url_content` |
 | `websearch` | `search_web` |
 | `google_search` (SerpApi) | Skill `google-search`: `uv run --no-project python src/scripts/serpapi_search.py --query "<query>" --num-pages 5` |
+| `hr_talent_search` (HR & Recruiter Sourcing) | Skill `gmail-hr-talent-search`: `uv run --no-project python src/scripts/consolidate_and_verify_14_hr.py` / `bulk_email_verifier.py` |
+| `engineering_talent_search` (Lead+ AI/ML/Data Engineers) | Skill `gmail-engineering-talent-search`: `uv run --no-project python src/scripts/search_engineering_leaders.py --targets "<targets>" --min-leads 15` |
 | `graphrag` (Neo4j / `./ats`) | Skill `graphrag`: `uv run --no-project python src/scripts/graphrag_cli.py "<query>" 5` |
 | `bash` | `run_command` |
 | `read` | `view_file` |
@@ -140,8 +157,10 @@ Do not do everything in the primary orchestrator agent. Delegate strictly by tas
       - **Target**: Cross-ATS mega-dork sweeps (Q-01 through Q-25 from `search_hack.md`) and historical multi-board discoveries.
       - **Action**: View here when analyzing broad Google Dork yields across combined ATS domains (`2026-09-14-Q01-Q25-*.json`, `2026-09-14-search-hack-sweep.json`). Save raw multi-board Google search dumps here before splitting into board-specific queues.
     - `src/job_search_results/leads_and_startups/`:
-      - **Target**: Funded startup company registries, executive leadership contacts, and Prospeo/Apollo enrichment datasets.
+      - **Target**: Funded startup company registries, executive leadership contacts, HR / Talent Acquisition leads, and Prospeo/Apollo enrichment datasets.
       - **Action**: When pulling funded startup lists (e.g. 200cr/400cr funding rounds) or searching for AI engineering leadership leads (`funded_startups_*.json`, `enriched_10_ai_leaders.json`), store and view strictly in this subfolder. Never mix founder outreach leads with active ATS apply queues.
+      - **HR & Talent Acquisition Lead Generation (`gmail-hr-talent-search`)**: Governed by [`skills/gmail-hr-talent-search/SKILL.md`](file:///D:/Projects/PRACTICE/firecrawl_test/skills/gmail-hr-talent-search/SKILL.md). Store harvested talent rosters here (`target_14_startups_hr.json`, `target_14_startups_hr_wave2.json`, `target_14_startups_hr_master.json`), complete with verified LinkedIn URLs and the full 10-permutation corporate email matrix (`email_permutation_engine.py`). Verified email contacts belong in `src/contacts/`.
+      - **Engineering & AI/ML Leadership Sourcing (`gmail-engineering-talent-search`)**: Governed by [`skills/gmail-engineering-talent-search/SKILL.md`](file:///D:/Projects/PRACTICE/firecrawl_test/skills/gmail-engineering-talent-search/SKILL.md). Execute via canonical CLI `uv run --no-project python src/scripts/search_engineering_leaders.py --targets "<targets>" --output src/job_search_results/leads_and_startups/target_ai_ml_leads.json --min-per-company 15`. Strictly forbids throwaway ad-hoc scripts; enforces candidate seniority (>= Lead), domain relevance, current employer verification, clean capitalized `first_name`, zero historical duplicates, and **MANDATORY QUOTA: AT LEAST 15 QUALIFIED LEADS PER TARGET COMPANY** for all email finding tasks.
     - `src/job_search_results/internships/`:
       - **Target**: Dedicated student/fresher internship searches and trainee programs.
       - **Action**: Save and read internship-specific search results exclusively inside this subfolder.
@@ -298,6 +317,108 @@ Do not do everything in the primary orchestrator agent. Delegate strictly by tas
   - Fresher SDE / SWE / Software Engineer / Backend / Python Developer roles (0-2 YoE) are explicitly welcomed and must be applied to alongside AI/ML and Data Science roles.
   - If a company has multiple distinct postings (e.g., SDE, AI/ML, Data Science), apply to all of them—never skip secondary roles at the same company.
 - **Truthful Pitch Answers**: Ground all application notes strictly in [`src/knowledge_source/wellfound/wellfound_interest_answer.md`](file:///D:/Projects/PRACTICE/firecrawl_test/src/knowledge_source/wellfound/wellfound_interest_answer.md) (Variants A/B/C/D) and [`src/knowledge_source/submission_pitch.md`](file:///D:/Projects/PRACTICE/firecrawl_test/src/knowledge_source/submission_pitch.md).
+
+---
+
+## 9. Gmail Outreach & Draft Staging Guidelines
+
+### Strict First Name Only Rule for Recipient Name Placeholders
+- **MANDATORY**: Whenever staging, creating, or drafting emails via `gmail_create_draft`, `gmail_bulk_create_drafts`, or any Gmail outreach tool, **ALWAYS pass only the recipient's FIRST NAME** in the name placeholder (e.g., `recipient_name`, `name`, `first_name`).
+- **Extraction Protocol**:
+  - If given a full name like `"Ajaay Kiran"`, extract and use `"Ajaay"`.
+  - If given `"Subhashis Dash"`, use `"Subhashis"`.
+  - If given `"Meera Nayak"`, use `"Meera"`.
+  - Never use the recipient's full name, initials, or title (e.g. avoid `"Ajaay Kiran"`, `"Dr. Smith"`).
+  - If no name is available, fall back to `"Hiring Team"` or `"Hiring Manager"`.
+- **Attachment Sandboxing Requirement**:
+  - `gmail_mcp` strictly restricts attachments to `D:\Projects\gmail_mcp\attachments\` (or `data/downloads`, `data/exports`). Always ensure generated cover letters (`cover_letter_<company>.pdf`) and master resumes are present in `D:\Projects\gmail_mcp\attachments\` before staging drafts.
+
+---
+
+## 10. HR & Talent Acquisition Lead Generation & Email Permutations (Skill: `gmail-hr-talent-search`)
+
+Follow the complete architecture and standards in [`skills/gmail-hr-talent-search/SKILL.md`](file:///D:/Projects/PRACTICE/firecrawl_test/skills/gmail-hr-talent-search/SKILL.md) (and `~/.gemini/antigravity-cli/skills/gmail-hr-talent-search/SKILL.md`).
+
+### A. Google SERP Dorking Traps & Optimizations
+1. **The Parenthetical OR Bug**:
+   - Never combine `site:in.linkedin.com/in/` with quoted company names and nested `("A" OR "B" OR "C")` clauses. Google's parser silently drops the site operator and returns generic dictionary/Wikipedia definitions.
+   - Keep queries flat and single-concept: `site:in.linkedin.com/in/ "<Company>" "Talent Acquisition" -jobs`.
+2. **Path Operator Restriction (`site:` vs `inurl:`)**:
+   - Google's `site:` operator does not natively index sub-paths like `/in/`. Combining `site:in.linkedin.com inurl:/in/` alongside quotes often invalidates queries. High-yield pattern is `site:in.linkedin.com/in/ "<Company>" "Talent Acquisition" -jobs`.
+3. **Startup Disambiguation Protocol**:
+   - Always disambiguate common company names:
+     - **Navi**: `"Navi Technologies"` or `"Navi"` + `"Bengaluru"`
+     - **Slice**: `"sliceit"` or `"Garagepreneurs"`
+     - **Porter**: `"The Porter"` or `"Resfeber Labs"`
+     - **Even**: `"Even Healthcare"`
+     - **Emergent**: `"emergent.sh"` or `"Emergent"` + `"YC S24"`
+     - **UnifyApps**: `"UnifyApps"` (include founders: Pavitar Singh, Abhishek Singh, Sudhir Yadav)
+4. **Negative Keyword Hygiene**:
+   - Always append `-jobs -careers -internships` to filter out job boards / aggregator posts and isolate personal user profiles (`/in/`).
+
+### B. Statistical Permutation & Mailbox Verification
+1. **Top 10 Empirical Patterns (`email_permutation_engine.py`)**:
+   - `first.last` (47.7%), `flast` (26.8%), `first` (8.1%), `first.l` (3.5%), `firstlast` (2.3%), `first_last` (2.3%), `f.last` (2.1%), `last.first` (1.2%), `firstl` (1.0%), `last` (0.8%).
+2. **Dynamic Domain Pattern Learning**:
+   - Once an employee's format on a domain is validated, dynamically boost that pattern to Rank 1 for all colleagues at that domain.
+3. **Catch-All & Spamhaus IP Block Detection (`smtp_mx_verifier.py`)**:
+   - Test domain with canary `canary_probe_<hex>@domain` first. If `250 OK`, domain is catch-all (do not report false positives).
+   - If server returns `550 5.7.1 Service unavailable`, recognize as Spamhaus / Microsoft 365 residential IP block (`IP_BLOCKED`), NOT a missing user. Fall back to top statistical permutation.
+4. **Storage & Master Deduplication**:
+   - Store leads strictly in `src/job_search_results/leads_and_startups/` (`target_14_startups_hr.json`, `target_14_startups_hr_wave2.json`, `target_14_startups_hr_master.json`).
+   - Store verified email lists in `src/contacts/`.
+
+---
+
+## 11. Repeated Paths, Canonical Scripts & ATS Field Traps Quick-Reference
+
+### A. Canonical Paths (Avoid Redundant Traversal)
+- **Profile & Pitch**: `user_profile.json`, `work_ex_details.md`, `src/knowledge_source/submission_pitch.md`, `src/knowledge_source/wellfound/wellfound_interest_answer.md`.
+- **Resumes**: `Resumes/Jay_Resume_GenAI_DS_9_Nov.pdf` (default for AI/ML/DS/SDE — no spaces in filename), `Resumes/Jay_Resume_ML_Vision_9_Nov.pdf`, `Resumes/Resume ML_Vision_RL_PPO_9_Nov.pdf`.
+- **Ashby / Lever / Greenhouse Pipelines**:
+  - Harvester & Sharder: `src/scripts/build_fresh_200_india_queue.py` -> outputs `src/job_search_results/ashby_lever_greenhouse/2026-11-21-india-fresher-queue.json` and `shards/shard_{1..6}.json`.
+  - Core Patchright Filler & Auto-OTP: `src/scripts/universal_ats_filler.py` (`process_single_job`, `submit_and_verify_application`, `src/scripts/otp_listener.py`).
+  - Parallel Shard Runner: `src/scripts/run_shard_worker.py --shard <N> --target 200` (cross-process lockfile; writes `src/application_progress/ashby_lever_greenhouse/2026-11-21-200-progress.json` & `2026-11-21-200-audit.jsonl`, appends confirmed submits to `src/applied/ashby_lever_greenhouse.json` & `src/applied/jobs_applied.json`).
+  - Submit Authority: `src/submit_permisssions/ashby_lever_greenhouse_submit_authority.json`.
+  - Org-List Inputs: `src/scripts/harvest_fresh_300_ats.py`, `src/scripts/board_api_harvest_v2.py` (`EXTRA_ORGS`), `src/job_search_results/ashby_lever_greenhouse/2026-11-21-extra-orgs.json`, `2026-11-21-probed-orgs.json`.
+
+### B. Greenhouse React v5 Traps (Fixed in `universal_ats_filler.py`)
+1. **Submit Button Frame/Visibility Trap**: Never select an auxiliary `greenhouse.io` iframe without checking `button[type='submit']:visible`; always use `:visible` on submit locators.
+2. **Country `+246` Trap**: `react-select` country list has 240+ entries; reading only the first 40 matches `"British Indian Ocean Territory (+246)"` instead of `"India +91"`. Always type `"India"` into the combobox and match `startsWith("india") or "+91"`.
+3. **Education Year Trap**: Do not pass YoE `"2"` into `End date year` / `Start date year`; use `"2026"` / `"2022"`.
+4. **S3 `uploadFile` Undefined Trap**: Wait for `load` hydration before uploading to `input#resume`, use `Jay_Resume_GenAI_DS_9_Nov.pdf` (no spaces), verify filename in DOM, and fall back to `Attach` file-chooser if needed.
+5. **Subagent Shell Hook**: `self` subagents hit `PreToolUse` hook failure on `run_command`; run parallel `run_shard_worker.py` processes directly from the primary orchestrator.
+
+### C. High-Throughput Sharded Run Workarounds (2026-11-21, 202 Confirmed)
+1. **Automated Org Discovery (Zero Manual Editing)**:
+   - `build_fresh_200_india_queue.py` (`collect_known_orgs()`) now auto-fetches live public GitHub job feeds (`SimplifyJobs/Summer2025-Internships`, `SimplifyJobs/New-Grad-Positions`, `vanshb03/New-Grad-2026`), extracts `ashbyhq.com`, `lever.co`, and `greenhouse.io` slugs, merges them with `EXTRA_ORGS` and local files, and persists them to `src/job_search_results/ashby_lever_greenhouse/2026-11-21-web-orgs.json`. Never manually edit org JSON lists when SerpApi hits `HTTP 429`.
+2. **Lever Concurrent hCaptcha Burst Trap**:
+   - Running 6 concurrent workers against `jobs.lever.co` triggers interactive hCaptcha (`AWAITING_HUMAN_CAPTCHA`). Keep Lever concurrency low (`<= 2` workers or prioritize Greenhouse/Ashby shards when scaling).
+3. **Greenhouse Auto-OTP & Confirmation**:
+   - `universal_ats_filler.py` polls `otp_listener.py` (IMAP `jays.iitkgp@gmail.com`) `15 x 0.8s` post-submit; works reliably across concurrent shards because each shard filters by `min_timestamp` + company name.
+4. **Cross-Process Progress & Audit Locking**:
+   - `run_shard_worker.py` uses `CrossProcessLock` around `2026-11-21-200-progress.json`, `2026-11-21-200-audit.jsonl`, `src/applied/ashby_lever_greenhouse.json`, and `src/applied/jobs_applied.json`, plus checks global `confirmed_applied >= --target` before each job so all 6 shards stop cleanly together.
+
+---
+
+## 12. Fast Codebase Search (`ripgrep` / `rg`)
+
+Always exclude `runs/` when searching this workspace (`-g '!runs/**'`), and use `rg` (global skill: `ripgrep`) to locate exact lines before reading files:
+- **File discovery & hit counts (token-cheap recon):**
+  - `rg -l -g '!runs/**' "pattern"` — list matching file paths only
+  - `rg -c -g '!runs/**' "pattern"` — count matches per file
+  - `rg --files -g '!runs/**' src/scripts/` — list searchable scripts/files
+- **Targeted searches:**
+  - `rg -F -g '!runs/**' "process_single_job("` — literal/fixed-string search (no regex escaping)
+  - `rg -S -g '!runs/**' "submit_authority"` — smart-case search
+  - `rg -w -g '!runs/**' "CrossProcessLock"` — whole-word match
+  - `rg -C 3 -g '!runs/**' "AWAITING_HUMAN_CAPTCHA"` — 3 lines of surrounding context
+- **Type, glob & hidden-file filters:**
+  - `rg -t py -g '!runs/**' "def "` — Python files only (`-T json -T md` to exclude)
+  - `rg -uu -g '!runs/**' -g '!.git/**' "pattern" .agents/` — search hidden/ignored dirs (e.g., `.agents/`, `.opencode/`)
+  - `rg -M 200 --max-columns-preview -g '!runs/**' "pattern"` — prevent huge JSON/minified lines from flooding context
+
+
 
 
 

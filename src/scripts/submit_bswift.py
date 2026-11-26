@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(r"D:\Projects\PRACTICE\firecrawl_test")
 URL = "https://job-boards.greenhouse.io/bswiftindia/jobs/4699956006"
-RESUME_PATH = str(ROOT / "Resumes" / "Jay Resume GenAI+DS 5th Aug.pdf")
+RESUME_PATH = str(ROOT / "Resumes" / "Jay_Resume_GenAI_DS_9_Nov.pdf")
 
 def fill_bswift(page):
     print("Navigating to bswift India...")

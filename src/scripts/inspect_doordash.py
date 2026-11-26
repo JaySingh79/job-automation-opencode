@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(r"D:\Projects\PRACTICE\firecrawl_test")
 URL = "https://job-boards.greenhouse.io/doordashindia/jobs/5856393"
-RESUME_PATH = str(ROOT / "Resumes" / "Jay Resume GenAI+DS 5th Aug.pdf")
+RESUME_PATH = str(ROOT / "Resumes" / "Jay_Resume_GenAI_DS_9_Nov.pdf")
 
 def run():
     print(f"Launching HEADED Chromium for DoorDash: {URL}")

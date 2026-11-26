@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(r"D:\Projects\PRACTICE\firecrawl_test")
 SNAPSHOT_DIR = ROOT / "src" / "accessability_snapshot" / "Fresh_Gravity"
 SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
-RESUME_PATH = ROOT / "Resumes" / "Jay Resume GenAI+DS 5th Aug.pdf"
+RESUME_PATH = ROOT / "Resumes" / "Jay_Resume_GenAI_DS_9_Nov.pdf"
 PROGRESS_FILE = ROOT / "src" / "application_progress" / "direct_corporate" / "batch1_progress.json"
 
 with sync_playwright() as p:
@@ -106,7 +106,7 @@ record = {
         "current_company": "Pibit AI (YC W21)",
         "current_role": "AI Engineer",
         "key_skills": "Databricks, Python, AI Agents, LLM, PySpark, Machine Learning, RAG, SQL",
-        "resume": "Jay Resume GenAI+DS 5th Aug.pdf"
+        "resume": "Jay_Resume_GenAI_DS_9_Nov.pdf"
     },
     "snapshot": str(SNAPSHOT_DIR / "02_staged_for_review.png"),
     "notes": "Direct Orbit ATS form filled top-to-bottom. Honeypot check passed. Halted at final submission stage."

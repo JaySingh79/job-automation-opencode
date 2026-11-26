@@ -108,7 +108,7 @@ def record_applied_ledgers(ats: str, url: str, verification: str, company: str =
         "url": url,
         "platform": ats,
         "location": "India / Remote",
-        "resume": "ML_Vision_RL (Resume ML_Vision_RL_PPO 7th Aug.pdf)",
+        "resume": "ML_Vision_RL (Resume ML_Vision_RL_PPO_9_Nov.pdf)",
         "status": "applied",
         "date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "verification": verification,

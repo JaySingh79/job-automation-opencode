@@ -21,6 +21,7 @@ import sys
 import argparse
 from pathlib import Path
 from markdown_pdf import MarkdownPdf, Section
+import asyncio
 
 # Default workspace root (D:\Projects\PRACTICE\firecrawl_test)
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -134,7 +135,7 @@ def customize_cover_letter_markdown(md_text: str, company_name: str, job_role: s
     return text
 
 
-def generate_cover_letter(
+async def generate_cover_letter(
     company_name: str,
     job_role: str,
     template_path: str | Path | None = None,
@@ -209,7 +210,7 @@ def generate_cover_letter(
     return str(output_path)
 
 
-def main():
+async def main():
     parser = argparse.ArgumentParser(
         description="Generate a customized cover letter PDF from Resumes/cover_letter.md"
     )
@@ -219,29 +220,52 @@ def main():
     parser.add_argument("--role", "-r", dest="role_opt", help="Target job role")
     parser.add_argument("--template", "-t", help="Path to markdown template", default=None)
     parser.add_argument("--outdir", "-o", help="Output directory", default=None)
-
+    parser.add_argument("--company_list", "-l", help="List of companies to generate cover letters for", default=None)
+    parser.add_argument("--role_list", "-j", help="List of job roles to generate cover letters for", default=None)
     args = parser.parse_args()
 
     company = args.company_opt or args.company_pos
     role = args.role_opt or args.role_pos
 
-    if not company:
-        company = input("Enter Company Name: ").strip()
+    if not args.company_list:
+        if not company:
+            company = input("Enter Company Name: ").strip()
     if not role:
         role = input("Enter Job Role: ").strip()
 
     try:
-        pdf_path = generate_cover_letter(
-            company_name=company,
-            job_role=role,
-            template_path=args.template,
-            output_dir=args.outdir
-        )
-        print(f"Result: {pdf_path}")
+        if args.company_list:
+            companies = [c.strip() for c in args.company_list.split(",") if c.strip()]
+            if args.role_list:
+                roles = [r.strip() for r in args.role_list.split(",") if r.strip()]
+                if len(companies) != len(roles):
+                    raise ValueError("The number of companies and roles must match when using --company_list and --role_list.")
+            else:
+                roles = [role] * len(companies)
+            
+            tasks = [asyncio.create_task(generate_cover_letter(
+                company_name=comp,
+                job_role=rl,
+                template_path=args.template,
+                output_dir=args.outdir
+            )) for comp, rl in zip(companies, roles)]
+
+            results = await asyncio.gather(*tasks, return_exceptions=True)
+            print(f"Results: {results}")
+            
+        else:
+            pdf_path = await generate_cover_letter(
+                company_name=company,
+                job_role=role,
+                template_path=args.template,
+                output_dir=args.outdir
+            )
+            
+            print(f"Result: {pdf_path}")
     except Exception as e:
         print(f"[ERROR] Failed to generate cover letter: {e}", file=sys.stderr)
         sys.exit(1)
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())

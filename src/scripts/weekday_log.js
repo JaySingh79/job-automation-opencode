@@ -10,7 +10,7 @@ d.blocked.push({
   url: "https://jobs.lever.co/weekdayworks/a86efff4-1c2e-43fc-8ecb-dc8f873db2f1/apply",
   platform: "lever",
   location: "Bengaluru, India (Remote)",
-  resume: "GenAI_DS (Jay Resume GenAI+DS 5th Aug.pdf, 130007 bytes, %PDF verified, Success! + filename + resumeStorageId persisted)",
+  resume: "GenAI_DS (Jay_Resume_GenAI_DS_9_Nov.pdf, 130007 bytes, %PDF verified, Success! + filename + resumeStorageId persisted)",
   status: "awaiting_human_captcha_submit",
   exp: "0yr SDE Python fits",
   salary: "JD band 3-6 LPA (BELOW 22 LPA floor; fill+submit per override, floor gap flagged)",

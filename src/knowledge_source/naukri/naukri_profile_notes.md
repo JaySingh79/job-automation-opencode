@@ -5,7 +5,7 @@
 - Employment add needs explicit user approval (Fresher-flag risk). Approval granted 2026-09-26 for Symx + Cambridge.
 - Tag recipe (type → evaluate li[data-pick] → real click) is mandatory for Save to enable.
 - Email `singhjay7100@gmail.com` is login-bound — never change. Photo never add. Languages never invent.
-- Resume variant mapping: GenAI_DS default (`Jay Resume GenAI+DS 5th Aug.pdf`, 130007 B). Current on-site file is ML_Vision_RL (Sep 12) — replace requires one Update attempt.
+- Resume variant mapping: GenAI_DS default (`Jay_Resume_GenAI_DS_9_Nov.pdf`, 130143 B). Current on-site file is ML_Vision_RL (Sep 12) — replace requires one Update attempt.
 - Education conflict pattern: view shows "Add Class XII/X" placeholders while memos claim SAVED — always verify via evaluate, trust DOM + user_profile.json (92% both CBSE), reject stray "63%".
 - Contended browser: same-turn select+evaluate, href guards, evaluate-only loops. Snapshots lose races.
 

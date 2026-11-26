@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 BATCH_FILE = r"D:\Projects\PRACTICE\firecrawl_test\src\job_search_results\naukri\direct_company_platforms\batch_successfactors_cloud.json"
 PROGRESS_FILE = r"D:\Projects\PRACTICE\firecrawl_test\src\application_progress\direct_corporate\batch3_progress.json"
-RESUME_FILE = r"D:\Projects\PRACTICE\firecrawl_test\Resumes\Jay Resume GenAI+DS 5th Aug.pdf"
+RESUME_FILE = r"D:\Projects\PRACTICE\firecrawl_test\Resumes\Jay_Resume_GenAI_DS_9_Nov.pdf"
 SNAPSHOT_DIR = r"D:\Projects\PRACTICE\firecrawl_test\src\accessability_snapshot"
 
 CANDIDATE = {

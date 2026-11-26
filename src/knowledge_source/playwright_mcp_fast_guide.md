@@ -47,7 +47,7 @@ await browser_type({ target: "ref_linkedin", text: "https://linkedin.com/in/jay-
 await browser_click({ target: "ref_attach_button" });
 // Immediately pass the absolute file path to the active file chooser
 await browser_file_upload({ 
-  paths: ["D:\\Projects\\PRACTICE\\firecrawl_test\\Resumes\\Jay Resume GenAI+DS 5th Aug.pdf"] 
+  paths: ["D:\\Projects\\PRACTICE\\firecrawl_test\\Resumes\\Jay_Resume_GenAI_DS_9_Nov.pdf"] 
 });
 ```
 

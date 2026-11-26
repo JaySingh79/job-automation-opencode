@@ -21,7 +21,7 @@ load_dotenv()
 
 ROOT = Path(r"D:\Projects\PRACTICE\firecrawl_test")
 URL = "https://job-boards.greenhouse.io/doordashindia/jobs/5856393"
-RESUME_PATH = str(ROOT / "Resumes" / "Jay Resume GenAI+DS 5th Aug.pdf")
+RESUME_PATH = str(ROOT / "Resumes" / "Jay_Resume_GenAI_DS_9_Nov.pdf")
 
 def human_delay(min_s: float = 0.8, max_s: float = 2.0):
     time.sleep(random.uniform(min_s, max_s))
@@ -236,7 +236,7 @@ def run():
                 "url": URL,
                 "platform": "greenhouse",
                 "location": "Pune, Maharashtra, India",
-                "resume": "GenAI_DS (Jay Resume GenAI+DS 5th Aug.pdf)",
+                "resume": "GenAI_DS (Jay_Resume_GenAI_DS_9_Nov.pdf)",
                 "status": "applied",
                 "date": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "verification": f"CONFIRMED: URL {url_after} + Server confirmation text."
@@ -294,7 +294,7 @@ def run():
                         "url": URL,
                         "platform": "greenhouse",
                         "location": "Pune, Maharashtra, India",
-                        "resume": "GenAI_DS (Jay Resume GenAI+DS 5th Aug.pdf)",
+                        "resume": "GenAI_DS (Jay_Resume_GenAI_DS_9_Nov.pdf)",
                         "status": "applied",
                         "date": time.strftime("%Y-%m-%d %H:%M:%S"),
                         "verification": f"CONFIRMED: URL {url_final} + Server confirmation text (OTP verified)."

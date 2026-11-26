@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(r"D:\Projects\PRACTICE\firecrawl_test")
 SNAPSHOT_DIR = ROOT / "src" / "accessability_snapshot" / "Appic_Softwares"
 SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
-RESUME_PATH = ROOT / "Resumes" / "Jay Resume GenAI+DS 5th Aug.pdf"
+RESUME_PATH = ROOT / "Resumes" / "Jay_Resume_GenAI_DS_9_Nov.pdf"
 PROGRESS_FILE = ROOT / "src" / "application_progress" / "direct_corporate" / "batch1_progress.json"
 
 pitch_msg = (
@@ -96,7 +96,7 @@ record = {
         "phone": "+91 8651274328",
         "skills": "Generative AI, LLM, Python, PyTorch, RAG, LangChain, FastAPI, Prompt Engineering",
         "message": pitch_msg,
-        "resume": "Jay Resume GenAI+DS 5th Aug.pdf"
+        "resume": "Jay_Resume_GenAI_DS_9_Nov.pdf"
     },
     "snapshot": str(SNAPSHOT_DIR / "02_staged_for_review.png"),
     "notes": "Direct corporate career form filled top-to-bottom. Honeypot check passed. Halted at final submission stage."

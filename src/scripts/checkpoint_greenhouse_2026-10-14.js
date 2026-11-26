@@ -8,7 +8,7 @@ a.applied.push({
   url: 'https://job-boards.greenhouse.io/rzr/jobs/4241380009',
   platform: 'greenhouse',
   location: 'Unspecified (form Country combobox set; phone country India +91)',
-  resume: 'GenAI_DS (Jay Resume GenAI+DS 5th Aug.pdf, filename + Remove button visible pre-submit)',
+  resume: 'GenAI_DS (Jay_Resume_GenAI_DS_9_Nov.pdf, filename + Remove button visible pre-submit)',
   status: 'applied',
   exp: '18mo (2026-10-14 fresher bulk per auto-submit authority)',
   salary: 'Expected 22-26 LPA (negotiable); Current CTC 0; Joining Immediate; Relocate Yes (all per profile, verified pre-submit)',
@@ -38,7 +38,7 @@ a.blocked.push({
   location: 'Pune, India',
   status: 'blocked_parallel_agent_contention',
   reason: 'STAND_DOWN by finisher: (1) standing 2026-10-06 recon verdict SKIP LEVEL 3Y_GAP + DOMAIN (3+y Backend, Go/Java/Spark data-infra) still applies vs 18mo profile; (2) a parallel agent is filling the SAME tab (attached Resume ML_Vision_RL_PPO + set Degree=Bachelor while finisher filled text batch + phone +91) -> double-submit risk; (3) shared-browser contention beat every select+act pair, guarded submit unsafe. Filled before stand-down: First/Last/Email/Phone(+91)/LinkedIn/Location-Gaya+relocate-Pune/Comp 22-26/Notice Immediate; fixed First Name JayJay->Jay. Needs orchestrator call before any submit.',
-  resume: 'CONTESTED: finisher tasked GenAI_DS; tab currently holds ML_Vision_RL_PPO 7th Aug.pdf (parallel agent)',
+  resume: 'CONTESTED: finisher tasked GenAI_DS; tab currently holds Resume ML_Vision_RL_PPO_9_Nov.pdf (parallel agent)',
   date: '2026-10-14'
 });
 fs.writeFileSync(AP, JSON.stringify(a, null, 2));

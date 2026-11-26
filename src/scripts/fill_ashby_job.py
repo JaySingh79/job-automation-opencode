@@ -18,7 +18,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(r"D:\Projects\PRACTICE\firecrawl_test")
-RESUME_PATH = str(ROOT / "Resumes" / "Jay Resume GenAI+DS 5th Aug.pdf")
+RESUME_PATH = str(ROOT / "Resumes" / "Jay_Resume_GenAI_DS_9_Nov.pdf")
 
 PROFILE = {
     "full_name": "Jay Singh",

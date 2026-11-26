@@ -26,7 +26,7 @@ APPLIED_FILE = ROOT / "src" / "applied" / "keka.json"
 AUTHORITY_FILE = ROOT / "src" / "submit_permisssions" / "keka_submit_authority.json"
 SNAPSHOT_DIR = ROOT / "src" / "accessability_snapshot"
 
-RESUME_PATH = ROOT / "Resumes" / "Jay Resume GenAI+DS 5th Aug.pdf"
+RESUME_PATH = ROOT / "Resumes" / "Jay_Resume_GenAI_DS_9_Nov.pdf"
 
 CANDIDATE = {
     "first_name": "Jay",

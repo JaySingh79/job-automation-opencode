@@ -148,9 +148,9 @@ In MCP terms: `browser_evaluate` (reconFn) + `browser_snapshot` (refs) + `browse
 
 | Variant key | File | Use for |
 |---|---|---|
-| `GenAI_DS` | `Jay Resume GenAI+DS 5th Aug.pdf` | GenAI / LLM / agents / general DS |
-| `ML_Vision` | `Resume ML_Vision 5th Aug.pdf` | CV / VLM / multimodal / document AI |
-| `ML_Vision_RL` | `Resume ML_Vision_RL 7th Aug.pdf` | RL / decision intelligence / optimization |
+| `GenAI_DS` | `Jay_Resume_GenAI_DS_9_Nov.pdf` | GenAI / LLM / agents / general DS |
+| `ML_Vision` | `Resume ML_Vision_9_Nov.pdf` | CV / VLM / multimodal / document AI |
+| `ML_Vision_RL` | `Resume ML_Vision_RL_PPO_9_Nov.pdf` | RL / decision intelligence / optimization |
 
 ------------------------------------------------------
 

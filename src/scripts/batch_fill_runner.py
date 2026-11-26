@@ -67,9 +67,9 @@ PROFILE = {
 }
 
 RESUME_MAP = {
-    "GenAI_DS": str(ROOT / "Resumes" / "Jay Resume GenAI+DS 5th Aug.pdf"),
-    "ML_Vision": str(ROOT / "Resumes" / "Resume ML_Vision 5th Aug.pdf"),
-    "ML_Vision_RL": str(ROOT / "Resumes" / "Resume ML_Vision_RL_PPO 7th Aug.pdf")
+    "GenAI_DS": str(ROOT / "Resumes" / "Jay_Resume_GenAI_DS_9_Nov.pdf"),
+    "ML_Vision": str(ROOT / "Resumes" / "Resume ML_Vision_9_Nov.pdf"),
+    "ML_Vision_RL": str(ROOT / "Resumes" / "Resume ML_Vision_RL_PPO_9_Nov.pdf")
 }
 
 MASTER_PITCH = (
@@ -922,7 +922,7 @@ def record_success_to_ledgers(res: dict):
             "url": res["job_url"],
             "platform": res["platform"],
             "location": "India / Remote",
-            "resume": "GenAI_DS (Jay Resume GenAI+DS 5th Aug.pdf)",
+            "resume": "GenAI_DS (Jay_Resume_GenAI_DS_9_Nov.pdf)",
             "status": "applied",
             "date": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "verification": res.get("verification", "CONFIRMED SERVER-SIDE")

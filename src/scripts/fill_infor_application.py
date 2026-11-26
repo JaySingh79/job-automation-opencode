@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 
 def fill_infor():
     url = "https://careers.infor.com/en/postings/0029cdab-7f9d-4a7c-b33a-c32a2fe77160/applications/new"
-    resume_path = r"D:\Projects\PRACTICE\firecrawl_test\Resumes\Jay Resume GenAI+DS 5th Aug.pdf"
+    resume_path = r"D:\Projects\PRACTICE\firecrawl_test\Resumes\Jay_Resume_GenAI_DS_9_Nov.pdf"
     screenshot_dir = r"src\accessability_snapshot\Infor"
     os.makedirs(screenshot_dir, exist_ok=True)
     screenshot_path = os.path.join(screenshot_dir, "infor_staged_form.png")

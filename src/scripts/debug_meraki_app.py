@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(r"D:\Projects\PRACTICE\firecrawl_test")
 URL = "https://jobs.ashbyhq.com/meraki-labs/38e05386-b0ac-4c63-9780-5ec391a116be/application"
-RESUME_PATH = str(ROOT / "Resumes" / "Jay Resume GenAI+DS 5th Aug.pdf")
+RESUME_PATH = str(ROOT / "Resumes" / "Jay_Resume_GenAI_DS_9_Nov.pdf")
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)

@@ -117,53 +117,98 @@ def is_qualified(job):
     if exclusive_java_cpp:
         return False, "Exclusive Java/C++ without Python/Data"
 
+    # Freshness gate: Skip postings older than 60 days
+    posted_at = (job.get("postedAt") or "").strip()
+    if posted_at:
+        try:
+            posted_dt = datetime.fromisoformat(posted_at.replace("Z", "+00:00"))
+            age_days = (datetime.now(timezone.utc) - posted_dt).days
+            if age_days > 60:
+                return False, f"Stale posting ({age_days}d old)"
+        except Exception:
+            pass
+
     return True, "Qualified"
+
+def compute_priority_score(job):
+    """Score jobs so AI/ML/DS/GenAI/Python roles rank highest."""
+    title = (job.get("title") or "").lower()
+    skills = " ".join(s.lower() for s in (job.get("skills") or []))
+    snippet = (job.get("snippet") or "").lower()
+    text = f"{title} {skills} {snippet}"
+
+    score = 0
+    if job.get("fastApply"):
+        score += 50  # Tier 1 1-click native apply
+    high_pri = ["ai", "ml", "machine learning", "deep learning", "data scien", "genai", "generative ai", "llm", "nlp", "computer vision", "pytorch", "tensorflow", "agentic", "langchain", "rag"]
+    med_pri = ["python", "data analyst", "analytics", "data engineer", "backend", "fastapi"]
+    for kw in high_pri:
+        if kw in title:
+            score += 30
+        elif kw in text:
+            score += 12
+    for kw in med_pri:
+        if kw in title:
+            score += 15
+        elif kw in text:
+            score += 5
+    return score
+
+def normalize_url(u):
+    return (u or "").split("?")[0].strip().rstrip("/")
 
 def main():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     os.makedirs(os.path.dirname(APPLIED_FILE), exist_ok=True)
 
-    # Load existing applied URLs
+    # Load existing applied URLs/IDs
     applied_urls = set()
     if os.path.exists(APPLIED_FILE):
         try:
             with open(APPLIED_FILE, "r", encoding="utf-8") as f:
                 applied_data = json.load(f)
                 for item in applied_data:
-                    if "url" in item:
-                        applied_urls.add(item["url"])
-                    if "job_id" in item:
-                        applied_urls.add(item["job_id"])
+                    if item.get("url"):
+                        applied_urls.add(normalize_url(item["url"]))
+                    if item.get("job_id"):
+                        applied_urls.add(item["job_id"].strip())
         except Exception:
             pass
 
-    print(f"[*] Starting Weekday Fresher Jobs Extraction...")
+    print("[*] Starting Weekday Fresher Jobs Extraction...")
     build_id = get_build_id()
     print(f"[*] Using Next.js BuildId: {build_id}")
 
     # Build targets
-    feed_paths = []
-    # Fresher general pages
-    feed_paths.append("fresher-jobs")
+    feed_paths = ["fresher-jobs"]
     for i in range(2, 51):
         feed_paths.append(f"fresher-jobs-{i}")
-    
-    # Targeted categories
+
+    feed_paths.append("it-fresher-jobs")
+    for i in range(2, 26):
+        feed_paths.append(f"it-fresher-jobs-{i}")
+
     targeted = [
-        "python-developer-fresher-jobs", "it-fresher-jobs",
-        "data-analyst-fresher-jobs", "remote-fresher-jobs",
+        "python-developer-fresher-jobs",
+        "data-analyst-fresher-jobs",
+        "data-science-fresher-jobs",
+        "machine-learning-fresher-jobs",
+        "ai-ml-fresher-jobs",
+        "software-engineer-fresher-jobs",
+        "backend-developer-fresher-jobs",
+        "remote-fresher-jobs",
         "internship-jobs"
     ]
     for cat in targeted:
         feed_paths.append(cat)
-        for i in range(2, 6):
+        for i in range(2, 11):
             feed_paths.append(f"{cat}-{i}")
 
     print(f"[*] Querying {len(feed_paths)} feed paths concurrently...")
     raw_jobs = []
     start_time = time.time()
 
-    with ThreadPoolExecutor(max_workers=12) as executor:
+    with ThreadPoolExecutor(max_workers=16) as executor:
         future_to_path = {executor.submit(fetch_feed, build_id, p): p for p in feed_paths}
         for future in as_completed(future_to_path):
             jobs = future.result()
@@ -176,7 +221,7 @@ def main():
     # Deduplicate by ID
     unique_jobs = {}
     for j in raw_jobs:
-        job_id = j.get("id") or j.get("url")
+        job_id = j.get("id") or normalize_url(j.get("url"))
         if job_id and job_id not in unique_jobs:
             unique_jobs[job_id] = j
 
@@ -188,33 +233,44 @@ def main():
 
     for job in unique_jobs.values():
         job_url = job.get("url") or ""
-        # Ensure url points to application tab
-        if not job_url:
+        clean_url = normalize_url(job_url)
+        jid = (job.get("id") or "").strip()
+        if not clean_url:
             continue
-        if job_url in applied_urls or job.get("id") in applied_urls:
+        if clean_url in applied_urls or jid in applied_urls:
+            skipped_reasons["Already applied"] = skipped_reasons.get("Already applied", 0) + 1
             continue
 
         ok, reason = is_qualified(job)
         if ok:
-            # Append tab=application
-            clean_url = job_url.split("?")[0]
             job["apply_url"] = f"{clean_url}?tab=application"
+            job["priority_score"] = compute_priority_score(job)
             qualified_jobs.append(job)
         else:
             skipped_reasons[reason] = skipped_reasons.get(reason, 0) + 1
 
-    print(f"[+] Total Qualified Fresher Jobs: {len(qualified_jobs)}")
-    print(f"[*] Filter summary: {dict(list(skipped_reasons.items())[:6])}")
+    # Sort by priority_score descending (AI/ML/DS + fastApply first)
+    qualified_jobs.sort(key=lambda x: x.get("priority_score", 0), reverse=True)
+    fast_apply_jobs = [j for j in qualified_jobs if j.get("fastApply")]
+    external_jobs = [j for j in qualified_jobs if not j.get("fastApply")]
 
-    # Save master list
+    print(f"[+] Total Qualified Fresher Jobs: {len(qualified_jobs)} (fastApply={len(fast_apply_jobs)}, external={len(external_jobs)})")
+    print(f"[*] Filter summary: {dict(list(skipped_reasons.items())[:8])}")
+
+    # Save master list & fastApply list
     date_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     master_file = os.path.join(OUTPUT_DIR, f"weekday_fresher_harvest_{date_str}.json")
     with open(master_file, "w", encoding="utf-8") as f:
         json.dump(qualified_jobs, f, indent=2)
     print(f"[+] Saved master qualified jobs to: {master_file}")
 
-    # Split into 4 balanced batches
-    num_batches = 4
+    fast_file = os.path.join(OUTPUT_DIR, f"weekday_fast_apply_queue_{date_str}.json")
+    with open(fast_file, "w", encoding="utf-8") as f:
+        json.dump(fast_apply_jobs, f, indent=2)
+    print(f"[+] Saved fastApply queue to: {fast_file}")
+
+    # Split into 5 balanced batches (5-agent concurrency limit)
+    num_batches = 5
     batches = [[] for _ in range(num_batches)]
     for idx, job in enumerate(qualified_jobs):
         batches[idx % num_batches].append(job)
@@ -232,6 +288,8 @@ def main():
         "total_harvested": len(raw_jobs),
         "total_unique": len(unique_jobs),
         "total_qualified": len(qualified_jobs),
+        "fast_apply_count": len(fast_apply_jobs),
+        "external_count": len(external_jobs),
         "batch_counts": [len(b) for b in batches],
         "generated_at": datetime.now(timezone.utc).isoformat()
     }
@@ -239,7 +297,7 @@ def main():
     with open(manifest_file, "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)
 
-    print(f"[+] Extraction and batch partitioning complete!")
+    print("[+] Extraction and batch partitioning complete!")
 
 if __name__ == "__main__":
     main()

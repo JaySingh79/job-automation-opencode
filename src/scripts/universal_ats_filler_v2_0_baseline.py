@@ -2,7 +2,7 @@
 Universal ATS Filler Engine (v2.0) — Ashby, Greenhouse, Lever, SmartRecruiters.
 Powered by Patchright (CDP Runtime.enable leak patched) + Deep Shadow DOM Traversal.
 Implements all 10 Plans & Iteration 1 Root-Cause Fixes:
-  - Verified Resume Path (`Resumes/Jay Resume GenAI+DS 5th Aug.pdf`)
+  - Verified Resume Path (`Resumes/Jay_Resume_GenAI_DS_9_Nov.pdf`)
   - Greenhouse React-Select strict `.select__option` scoping (ignoring 244 hidden `li.iti__country` nodes)
   - Greenhouse `Apply` tab/button auto-expander (`button:has-text("Apply")`)
   - Ashby `input[type="file"]` custom dropzone validation check + secondary file input upload
@@ -28,7 +28,7 @@ from typing import Any
 from patchright.sync_api import sync_playwright, Page, Frame, Locator
 
 ROOT = Path(r"D:\Projects\PRACTICE\firecrawl_test")
-RESUME_DEFAULT = ROOT / "Resumes" / "Resume ML_Vision_RL_PPO 7th Aug.pdf"
+RESUME_DEFAULT = ROOT / "Resumes" / "Resume ML_Vision_RL_PPO_9_Nov.pdf"
 SNAP_DIR = ROOT / "src" / "accessability_snapshot" / "universal_eval"
 PROGRESS_DIR = ROOT / "src" / "application_progress"
 LOG_MD_PATH = ROOT / "src" / "knowledge_source" / "ats_mastery_log.md"
@@ -1527,7 +1527,7 @@ def record_confirmed_application(ats: str, url: str, verification: str):
         "url": url,
         "platform": ats,
         "location": "India / Global",
-        "resume": "ML_Vision_RL (Resume ML_Vision_RL_PPO 7th Aug.pdf)",
+        "resume": "ML_Vision_RL (Resume ML_Vision_RL_PPO_9_Nov.pdf)",
         "status": "applied",
         "date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "verification": verification,

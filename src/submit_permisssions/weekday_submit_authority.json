@@ -1,9 +1,9 @@
 {
   "platform": "weekday",
   "granted_by_user": true,
-  "granted_at": "2026-10-29T16:41:00+05:30",
-  "scope": "weekday_fresher_jobs",
-  "batches": [1, 2, 3, 4],
-  "max_jobs": 100,
-  "user_selection": "Bro, you have full submit authority, thats the whole point of speed."
+  "granted_at": "2026-11-23T12:21:00+05:30",
+  "scope": "weekday_fresher_jobs_and_underneath_ats",
+  "batches": [1, 2, 3, 4, 5],
+  "max_jobs": 250,
+  "user_selection": "Full submit authority granted for >=200 applications across Weekday native fastApply and resolved underneath ATS portals."
 }

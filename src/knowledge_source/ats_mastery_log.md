@@ -67,7 +67,7 @@
 To ensure zero regressions across working components whenever new capabilities are added:
 - **Baseline Snapshot (`v2.0`)**: Saved at [`src/scripts/universal_ats_filler_v2_0_baseline.py`](file:///D:/Projects/PRACTICE/firecrawl_test/src/scripts/universal_ats_filler_v2_0_baseline.py) (exact snapshot that achieved `120/120` form-fill pass rate across Ashby, Greenhouse, Lever, and SmartRecruiters).
 - **`v2.1` (`universal_ats_filler.py`) Changes**:
-  1. Switched `RESUME_DEFAULT` to [`Resumes/Resume ML_Vision_RL_PPO 7th Aug.pdf`](file:///D:/Projects/PRACTICE/firecrawl_test/Resumes/Resume%20ML_Vision_RL_PPO%207th%20Aug.pdf).
+  1. Switched `RESUME_DEFAULT` to [`Resumes/Resume ML_Vision_RL_PPO_9_Nov.pdf`](file:///D:/Projects/PRACTICE/firecrawl_test/Resumes/Resume%20ML_Vision_RL_PPO_9_Nov.pdf).
   2. Kept all core filling and browser launch configurations (`headless=True` for Ashby/Greenhouse/Lever, `channel="chrome"` for SmartRecruiters) **100% untouched** from `v2.0`.
   3. Added post-fill `submit_and_verify_application` (`--mode submit-all` / `--submit`) with pre-submit (`<slug>.png`) and post-submit (`<slug>_post_submit.png`) screenshot separation, automatic IMAP OTP retrieval (`otp_listener.py`), and per-job append-only JSONL telemetry in [`src/application_progress/universal_ats_submit_audit.jsonl`](file:///D:/Projects/PRACTICE/firecrawl_test/src/application_progress/universal_ats_submit_audit.jsonl).
 

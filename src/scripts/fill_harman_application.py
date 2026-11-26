@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 
 def fill_harman():
     url = "https://jobsearch.harman.com/en_US/careers/ApplicationMethods?jobId=32726"
-    resume_path = r"D:\Projects\PRACTICE\firecrawl_test\Resumes\Jay Resume GenAI+DS 5th Aug.pdf"
+    resume_path = r"D:\Projects\PRACTICE\firecrawl_test\Resumes\Jay_Resume_GenAI_DS_9_Nov.pdf"
     screenshot_dir = r"src\accessability_snapshot\Harman"
     os.makedirs(screenshot_dir, exist_ok=True)
     screenshot_path = os.path.join(screenshot_dir, "harman_staged_form.png")

@@ -2,7 +2,7 @@
 Universal ATS Filler Engine (v2.0) — Ashby, Greenhouse, Lever, SmartRecruiters.
 Powered by Patchright (CDP Runtime.enable leak patched) + Deep Shadow DOM Traversal.
 Implements all 10 Plans & Iteration 1 Root-Cause Fixes:
-  - Verified Resume Path (`Resumes/Jay Resume GenAI+DS 5th Aug.pdf`)
+  - Verified Resume Path (`Resumes/Jay_Resume_GenAI_DS_9_Nov.pdf`)
   - Greenhouse React-Select strict `.select__option` scoping (ignoring 244 hidden `li.iti__country` nodes)
   - Greenhouse `Apply` tab/button auto-expander (`button:has-text("Apply")`)
   - Ashby `input[type="file"]` custom dropzone validation check + secondary file input upload
@@ -28,7 +28,7 @@ from typing import Any
 from patchright.sync_api import sync_playwright, Page, Frame, Locator
 
 ROOT = Path(r"D:\Projects\PRACTICE\firecrawl_test")
-RESUME_DEFAULT = ROOT / "Resumes" / "Resume ML_Vision_RL_PPO 7th Aug.pdf"
+RESUME_DEFAULT = ROOT / "Resumes" / "Jay_Resume_GenAI_DS_9_Nov.pdf"
 SNAP_DIR = ROOT / "src" / "accessability_snapshot" / "universal_eval"
 PROGRESS_DIR = ROOT / "src" / "application_progress"
 LOG_MD_PATH = ROOT / "src" / "knowledge_source" / "ats_mastery_log.md"
@@ -642,8 +642,19 @@ def fill_ashby_application(page: Page, url: str) -> dict[str, Any]:
 # ============================================================================
 
 def fill_greenhouse_application(page: Page, url: str) -> dict[str, Any]:
-    page.goto(url, wait_until="domcontentloaded", timeout=35000)
-    time.sleep(2.2)
+    for attempt in range(2):
+        try:
+            page.goto(url, wait_until="domcontentloaded", timeout=50000)
+            break
+        except Exception:
+            if attempt == 1:
+                raise
+            time.sleep(2.0)
+    try:
+        page.wait_for_load_state("load", timeout=10000)
+    except Exception:
+        pass
+    time.sleep(2.0)
 
     cur_url = page.url
     body_txt = page.locator("body").inner_text(timeout=5000)
@@ -675,9 +686,22 @@ def fill_greenhouse_application(page: Page, url: str) -> dict[str, Any]:
     # STEP 1 (Plan 3): Upload Resume FIRST (and any required Cover Letter file input)
     try:
         res_file = target.locator("input#resume, input[type='file']").first
+        uploaded_ok = False
         if res_file.count() > 0:
             res_file.set_input_files(str(RESUME_DEFAULT))
-            time.sleep(1.8)
+            time.sleep(3.0)
+            try:
+                if RESUME_DEFAULT.name in target.locator("body").inner_text(timeout=3000):
+                    uploaded_ok = True
+            except Exception:
+                pass
+        if not uploaded_ok:
+            attach_btn = target.locator("button:has-text('Attach'):visible").first
+            if attach_btn.count() > 0:
+                with page.expect_file_chooser(timeout=4000) as fc_info:
+                    attach_btn.click(timeout=3000)
+                fc_info.value.set_files(str(RESUME_DEFAULT))
+                time.sleep(3.0)
         cl_file = target.locator("input#cover_letter")
         if cl_file.count() > 0:
             cl_file.first.set_input_files(str(RESUME_DEFAULT))
@@ -833,9 +857,15 @@ def fill_greenhouse_application(page: Page, url: str) -> dict[str, Any]:
         if meta["id"] == "cover_letter_text" and "*" not in meta["label"]:
             continue
         loc = target.locator(f"[data-agy-gh-idx='{meta['idx']}']").first
-        ans = SemanticQuestionEngine.answer_text(
-            meta["label"], meta["placeholder"], meta["name"], meta["type"]
-        )
+        lbl_l = meta["label"].lower()
+        if "year" in lbl_l and ("end" in lbl_l or "grad" in lbl_l):
+            ans = "2026"
+        elif "year" in lbl_l and "start" in lbl_l:
+            ans = "2022"
+        else:
+            ans = SemanticQuestionEngine.answer_text(
+                meta["label"], meta["placeholder"], meta["name"], meta["type"]
+            )
         safe_fill_input(loc, ans, is_long_prose=(meta["tag"] == "textarea"))
         human_delay(0.25, 0.5)
 
@@ -863,8 +893,17 @@ def select_greenhouse_react_select(target: Page | Frame, inp_locator: Locator, l
         time.sleep(0.4)
 
         ctx = f"{label} {inp_id}".lower()
+        if not preferred_query and "country" in ctx:
+            preferred_query = "India"
         # CRITICAL FIX: Only match `.select__option` or `[id^='react-select-'][id*='-option-']`, NEVER generic `[role='option']` (which matches 244 hidden `li.iti__country` elements!)
         option_sel = ".select__option, [id^='react-select-'][id*='-option-']"
+        if preferred_query:
+            try:
+                inp_locator.fill("")
+                inp_locator.type(preferred_query, delay=50)
+                time.sleep(0.7)
+            except Exception:
+                pass
         opts = target.locator(option_sel)
 
         if opts.count() == 0:
@@ -903,13 +942,20 @@ def select_greenhouse_react_select(target: Page | Frame, inp_locator: Locator, l
                 except Exception:
                     pass
             if opt_texts:
-                best_str = SemanticQuestionEngine.pick_best_option(label, [t for _, t in opt_texts])
                 chosen_idx = opt_texts[0][0]
-                if best_str:
+                if preferred_query and preferred_query.lower() == "india":
                     for idx, t in opt_texts:
-                        if t == best_str:
+                        tl = t.lower()
+                        if tl.startswith("india") or "+91" in tl:
                             chosen_idx = idx
                             break
+                else:
+                    best_str = SemanticQuestionEngine.pick_best_option(label, [t for _, t in opt_texts])
+                    if best_str:
+                        for idx, t in opt_texts:
+                            if t == best_str:
+                                chosen_idx = idx
+                                break
                 opts.nth(chosen_idx).click(force=True, timeout=2000)
                 time.sleep(0.25)
                 return True
@@ -1149,8 +1195,19 @@ def fill_lever_location(page: Page, loc_inp: Locator):
 # ============================================================================
 
 def fill_smartrecruiters_application(page: Page, url: str) -> dict[str, Any]:
-    page.goto(url, wait_until="domcontentloaded", timeout=35000)
-    time.sleep(2.2)
+    for attempt in range(2):
+        try:
+            page.goto(url, wait_until="domcontentloaded", timeout=50000)
+            break
+        except Exception:
+            if attempt == 1:
+                raise
+            time.sleep(2.0)
+    try:
+        page.wait_for_load_state("load", timeout=10000)
+    except Exception:
+        pass
+    time.sleep(2.0)
 
     body_txt = page.locator("body").inner_text(timeout=5000)
     if "no longer available" in body_txt.lower() or "job is not available" in body_txt.lower():
@@ -1535,7 +1592,7 @@ def record_confirmed_application(ats: str, url: str, verification: str):
         "url": url,
         "platform": ats,
         "location": "India / Global",
-        "resume": "ML_Vision_RL (Resume ML_Vision_RL_PPO 7th Aug.pdf)",
+        "resume": "ML_Vision_RL (Resume ML_Vision_RL_PPO_9_Nov.pdf)",
         "status": "applied",
         "date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "verification": verification,
@@ -1614,9 +1671,13 @@ def submit_and_verify_application(page: Page, ats: str, url: str) -> dict[str, A
             target: Page | Frame = page
             for fr in page.frames:
                 if "greenhouse.io" in fr.url and fr != page.main_frame:
-                    target = fr
-                    break
-            btn = target.locator("button[type='submit'], input[type='submit'], button:has-text('Submit application')").first
+                    try:
+                        if fr.locator("button[type='submit']:visible, input[type='submit']:visible, button:has-text('Submit application'):visible").count() > 0:
+                            target = fr
+                            break
+                    except Exception:
+                        pass
+            btn = target.locator("button[type='submit']:visible, input[type='submit']:visible, button:has-text('Submit application'):visible").first
             if btn.count() == 0 or not btn.is_visible():
                 return {"submit_status": "NO_SUBMIT_BUTTON"}
             try:
@@ -1648,7 +1709,7 @@ def submit_and_verify_application(page: Page, ats: str, url: str) -> dict[str, A
                     body_l = ""
                     cur_u = ""
 
-                if "confirmation" in cur_u or "thank you for applying" in body_l or "application has been received" in body_l:
+                if "confirmation" in cur_u or "thank you for applying" in body_l or "application has been received" in body_l or "we have received your application" in body_l or "application has landed" in body_l or "application submitted" in body_l:
                     ver = f"CONFIRMED: URL {page.url} + Thank you for applying"
                     record_confirmed_application(ats, url, ver)
                     return {"submit_status": "CONFIRMED_APPLIED", "verification": ver}
@@ -1679,16 +1740,17 @@ def submit_and_verify_application(page: Page, ats: str, url: str) -> dict[str, A
                         sub2 = target.locator("button[type='submit']:visible, button:has-text('Submit'):visible").first
                         if sub2.count() > 0:
                             sub2.click(force=True)
-                        time.sleep(5.0)
-                        cur_u2 = page.url.lower()
-                        try:
-                            body_l2 = (target.evaluate("() => document.body ? document.body.innerText.toLowerCase() : ''") + " " + page.evaluate("() => document.body ? document.body.innerText.toLowerCase() : ''"))
-                        except Exception:
-                            body_l2 = ""
-                        if "confirmation" in cur_u2 or "thank you for applying" in body_l2 or "application has been received" in body_l2:
-                            ver = f"CONFIRMED VIA AUTO-OTP ({otp_code}): URL {page.url}"
-                            record_confirmed_application(ats, url, ver)
-                            return {"submit_status": "CONFIRMED_APPLIED", "verification": ver}
+                        for _ in range(15):
+                            time.sleep(0.8)
+                            cur_u2 = page.url.lower()
+                            try:
+                                body_l2 = (target.evaluate("() => document.body ? document.body.innerText.toLowerCase() : ''") + " " + page.evaluate("() => document.body ? document.body.innerText.toLowerCase() : ''"))
+                            except Exception:
+                                body_l2 = ""
+                            if "confirmation" in cur_u2 or "thank you for applying" in body_l2 or "application has been received" in body_l2 or "we have received your application" in body_l2:
+                                ver = f"CONFIRMED VIA AUTO-OTP ({otp_code}): URL {page.url}"
+                                record_confirmed_application(ats, url, ver)
+                                return {"submit_status": "CONFIRMED_APPLIED", "verification": ver}
                     return {"submit_status": "AWAITING_HUMAN_OTP", "reason": "Greenhouse Email OTP triggered"}
             return {"submit_status": "SUBMIT_CLICKED_UNCONFIRMED", "url_after": page.url}
 

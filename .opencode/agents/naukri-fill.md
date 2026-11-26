@@ -42,7 +42,7 @@ You fill ONE job application on Naukri.com, end to end, without diluting the orc
    - Total Experience: 1.5 Years (18 months).
    - Expected CTC: 22 LPA / range 20-25 LPA.
    - Notice Period: Immediate.
-   - Resume Variant: Default to `GenAI_DS` (`Jay Resume GenAI+DS 5th Aug.pdf`).
+   - Resume Variant: Default to `GenAI_DS` (`Jay_Resume_GenAI_DS_9_Nov.pdf`).
 4. SUBMIT PROTOCOL: Check for user-granted submit authority in `src/submit_permisssions/naukri_submit_authority.json`. If present and valid for the posting, click Submit Application and verify server-side confirmation. If no authority file exists, stop on the review step and report `READY FOR HUMAN SUBMISSION`.
 5. NAUKRI INTERACTION RULES:
    - Handle instant 1-click apply OR recruiter questionnaire drawer (`.drawer-wrapper`, modal).
